@@ -10,7 +10,7 @@ vim.opt.smartcase = true
 vim.opt.number = true
 vim.opt.signcolumn = 'no'
 vim.opt.showmode = false
-vim.opt.fillchars:append({ diff = " ", eob = " " })
+vim.opt.fillchars:append({ diff = " ", eob = " ", fold = " " })
 
 vim.opt.scrolloff = 8
 vim.opt.sidescrolloff = 4
@@ -44,9 +44,9 @@ vim.pack.add({
 require("catppuccin").setup({
     color_overrides = {
         mocha = {
-            base = "#1b1b1e",
-            mantle = "#151517",
-            crust = "#0f0f11",
+            base = "#141419",
+            mantle = "#0f0f13",
+            crust = "#0a0a0d",
             surface0 = "#2c2c30",
             surface1 = "#414146",
             surface2 = "#55555b",
@@ -88,23 +88,42 @@ vim.keymap.set("n", "<leader>cP", function() vim.fn.setreg("+", vim.fn.expand("%
 vim.keymap.set("n", "<leader>cr", function() vim.fn.setreg("+", "`" .. vim.trim(vim.fn.getline(".")) .. "` (" .. vim.fn.expand("%:.") .. ":" .. vim.fn.line(".") .. ")") end)
 vim.keymap.set("n", "<leader>cR", function() vim.fn.setreg("+", "`" .. vim.trim(vim.fn.getline(".")) .. "` (" .. vim.fn.expand("%:p") .. ":" .. vim.fn.line(".") .. ")") end)
 
--- Ctrl-arrows move between splits. tmux hands these keys to nvim, so at the edge
--- split nvim has to pass the move back to tmux or the key gets lost.
-local function navigate(wincmd, tmux_dir)
-    local win = vim.api.nvim_get_current_win()
-    vim.cmd.wincmd(wincmd)
-    if win == vim.api.nvim_get_current_win() and vim.env.TMUX then
-        vim.system({ "tmux", "select-pane", "-" .. tmux_dir })
+-- Ctrl-arrows move between splits. At the last split they move on to the next Rex pane.
+-- Ctrl-plus grows the current split, and Ctrl-minus shrinks it. Without a split they resize the Rex pane.
+local function rex(...)
+    if vim.env.REX_BIN_DIR then vim.system({ vim.env.REX_BIN_DIR .. "/rex", ... }) end
+end
+
+-- Returns "row" or "col" for the layout that directly holds the window, or nil if the window is alone.
+local function parent_layout(win, node, parent)
+    node = node or vim.fn.winlayout()
+    if node[1] == "leaf" then return node[2] == win and parent or nil end
+    for _, child in ipairs(node[2]) do
+        local found = parent_layout(win, child, node[1])
+        if found then return found end
     end
 end
-vim.keymap.set({ "n", "t" }, "<C-Left>", function() navigate("h", "L") end)
-vim.keymap.set({ "n", "t" }, "<C-Down>", function() navigate("j", "D") end)
-vim.keymap.set({ "n", "t" }, "<C-Up>", function() navigate("k", "U") end)
-vim.keymap.set({ "n", "t" }, "<C-Right>", function() navigate("l", "R") end)
-vim.keymap.set({ "n", "t" }, "<C-S-Left>", "<cmd>vertical resize -5<cr>")
-vim.keymap.set({ "n", "t" }, "<C-S-Right>", "<cmd>vertical resize +5<cr>")
-vim.keymap.set({ "n", "t" }, "<C-S-Up>", "<cmd>resize +5<cr>")
-vim.keymap.set({ "n", "t" }, "<C-S-Down>", "<cmd>resize -5<cr>")
+
+local modes = { "n", "i", "x", "t" }
+for key, dir in pairs({ Left = { "h", "left" }, Down = { "j", "down" }, Up = { "k", "up" }, Right = { "l", "right" } }) do
+    vim.keymap.set(modes, "<C-" .. key .. ">", function()
+        local win = vim.api.nvim_get_current_win()
+        vim.cmd.wincmd(dir[1])
+        if vim.api.nvim_get_current_win() == win then rex("focus", dir[2]) end
+    end)
+end
+for key, sign in pairs({ kPlus = "+", ["-"] = "-" }) do
+    vim.keymap.set(modes, "<C-" .. key .. ">", function()
+        local layout = parent_layout(vim.api.nvim_get_current_win())
+        if layout == "row" then
+            vim.cmd("vertical resize " .. sign .. "5")
+        elseif layout == "col" then
+            vim.cmd("resize " .. sign .. "5")
+        else
+            rex("do", "resize_pane", "step=" .. tonumber(sign .. "0.05"))
+        end
+    end)
+end
 
 -- Up/Down move by screen line in wrapped text; with a count they still move by real lines
 vim.keymap.set({ "n", "x" }, "<Up>", "v:count ? 'k' : 'gk'", { expr = true })
@@ -128,6 +147,7 @@ vim.keymap.set("n", "<leader>sf", Snacks.picker.files)
 vim.keymap.set("n", "<leader>sg", Snacks.picker.grep)
 vim.keymap.set("n", "<leader>sh", Snacks.picker.help)
 vim.keymap.set("n", "<leader>sr", Snacks.picker.resume)
+vim.keymap.set("n", "<leader>E", Snacks.explorer.open)
 vim.keymap.set("n", "gd", Snacks.picker.lsp_definitions)
 vim.keymap.set("n", "gr", Snacks.picker.lsp_references, { nowait = true })
 vim.keymap.set({ "n", "t", "i" }, "<C-g>", Snacks.lazygit.open)
@@ -135,11 +155,15 @@ vim.keymap.set({ "n", "t", "i" }, "<C-g>", Snacks.lazygit.open)
 require('blink.cmp').build():pwait()
 require('blink.cmp').setup()
 
-require("conform").setup({ formatters_by_ft = { markdown = { "prettierd" } } })
+require("conform").setup({
+    formatters_by_ft = { markdown = { "prettierd" }, html = { "biome" } },
+    -- Biome's HTML formatter is off by default
+    formatters = { biome = { append_args = { "--html-formatter-enabled=true" } } },
+})
 vim.keymap.set({ "n", "v" }, "<leader>l", function() require("conform").format({ lsp_format = "fallback" }) end)
 
 require("mini.surround").setup()
-require("mini.files").setup { mappings = { go_in_plus = "<Enter>", go_out_plus = "<Left>" } }
+require("mini.files").setup { mappings = { go_in = "<Right>", go_in_plus = "<Enter>", go_out_plus = "<Left>" } }
 vim.keymap.set("n", "<leader>e", function()
     local path = vim.api.nvim_buf_get_name(0)
     MiniFiles.open(vim.uv.fs_stat(path) and path or nil)
@@ -152,6 +176,15 @@ vim.keymap.set('n', '<leader>f', function()
     vim.cmd.set(vim.o.diffopt:find('context:99999') and 'diffopt-=context:99999' or 'diffopt+=context:99999')
 end)
 vim.keymap.set('n', '<leader>gd', "<cmd>DiffviewToggle --imply-local<cr>")
+vim.keymap.set('n', '<leader>gm', "<cmd>DiffviewToggle --imply-local origin/main...HEAD<cr>")
+-- Keep <leader>e for mini.files inside diffview too
+require("diffview").setup {
+    keymaps = {
+        view = { { "n", "<leader>e", false } },
+        file_panel = { { "n", "<leader>e", false } },
+        file_history_panel = { { "n", "<leader>e", false } },
+    },
+}
 
 require("lualine").setup {
     options = { component_separators = "" },
