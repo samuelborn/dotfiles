@@ -9,3 +9,13 @@ gui:
   expandedSidePanelWeight: 4
 git:
   autoForwardBranches: allBranches
+  diffRenderers:
+    - name: delta
+      type: stdinFilter
+      command: >-
+        delta --dark --paging=never --syntax-theme='Catppuccin Frappe'
+        --hunk-header-decoration-style='black ol'
+        --minus-style='syntax #3c2d32' --minus-emph-style='syntax #644145'
+        --plus-style='syntax #2f3a30' --plus-emph-style='syntax #4e5d47'
+        --plus-non-emph-style=syntax
+      colorArg: always
