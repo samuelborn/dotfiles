@@ -1,6 +1,3 @@
-# Every terminal starts in tmux. -t 1 skips non-terminal shells (scripts, Claude Code), the tmux check a machine not yet rebuilt.
-[[ -z $TMUX && -t 1 ]] && (( $+commands[tmux] )) && exec tmux
-
 # Load direnv env before instant prompt so its "loading .envrc" output doesn't trigger p10k's console-output warning.
 emulate zsh -c "$(direnv export zsh)"
 
@@ -88,9 +85,14 @@ for key in "^[[A" "^[OA"; do bindkey "$key" up-line-or-beginning-search; done
 for key in "^[[B" "^[OB"; do bindkey "$key" down-line-or-beginning-search; done
 unset key
 
+# Quote pasted URLs so "?" and "&" don't break the command.
+autoload -Uz bracketed-paste-url-magic
+zle -N bracketed-paste bracketed-paste-url-magic
+
 # Aliases
 alias n="nvim"
 alias nd="nvim +\"DiffviewOpen --imply-local\""
+alias ndm="nvim +\"DiffviewOpen --imply-local origin/main...HEAD\""
 alias c="claude"
 alias cc="claude --continue"
 alias cr="claude --resume"
@@ -122,12 +124,17 @@ alias grhh="git reset --hard"
 alias gundo="git reset HEAD~1"
 alias grsm="git restore --source origin/main"
 alias gcl="git clone --recurse-submodules"
+alias gcl1="git clone --depth 1 --recurse-submodules --shallow-submodules"
+alias gsu="git submodule update --init --recursive"
 alias gf="git fetch --all"
 alias gs="git status --short"
 alias ga="git add"
 alias gaa="git add --all"
 alias gc="git commit"
-alias gca="git commit --amend --no-edit"
+alias gcn="git commit --no-edit"
+alias gca!="git commit --amend"
+alias gcan!="git commit --amend --no-edit"
+alias gca="git commit --all"
 alias gcm="git commit --message"
 alias gcam="git commit --all --message"
 alias gm="git merge"
@@ -146,26 +153,6 @@ alias gwipe="git reset --hard HEAD && git clean -fd"
 alias gnuke="git reset --hard HEAD && git clean -ffdx && git submodule foreach --recursive 'git reset --hard HEAD && git clean -ffdx' && git submodule update --init --recursive --force"
 alias gwip='git add -A; git commit --no-verify --no-gpg-sign --message "--wip-- [skip ci]"'
 alias gunwip='git log -1 --format=%s | grep -q -- --wip-- && git reset HEAD~1'
-
-# Worktree per change branch: gwt 123 -> ~/change-123
-function gwt() {
-  local b=change-${1#change-}
-  git fetch -q --no-tags origin "+refs/heads/$b:refs/remotes/origin/$b" 2>/dev/null
-  git worktree add --guess-remote ~/$b &&
-  git -C ~/$b submodule update --init --recursive &&
-  { [[ ! -f ~/$b/.envrc ]] || direnv allow ~/$b } &&
-  cd ~/$b
-}
-function gwtr() {
-  local d st
-  git fetch -q origin main || return
-  for d in $(git worktree list | awk 'NR>1 {print $1}'); do
-    git -C $d merge-base --is-ancestor HEAD origin/main || continue
-    st=$(git -C $d status --short)
-    [[ -z $st ]] || { print "\n$d\n$st"; read -q "?remove? [y/N] " } && trash $d && print "removed $d"
-  done
-  git worktree prune
-}
 
 if [[ $OSTYPE == darwin* ]]; then
   function o() { open "${@:-.}" }

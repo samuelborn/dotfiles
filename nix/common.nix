@@ -6,7 +6,7 @@
     neovim
     git
     lazygit
-    tmux
+    delta
     stow
     ripgrep
     fd
@@ -16,17 +16,21 @@
     bat
     tldr
     python3
-    claude-code
     cloc
     _7zz
     uv
     imagemagick
+    pandoc
     jq
     wget
     unzip
 
     lua-language-server
+    tree-sitter
     prettierd
+    biome
+    ruff
+    ty
     cargo
     rustc
 

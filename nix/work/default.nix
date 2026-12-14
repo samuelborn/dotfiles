@@ -3,6 +3,8 @@
   imports = [
     ./macos-defaults.nix
     ./homebrew.nix
+    ./mr-ci-watch.nix
+    ./claude-monthly-summary.nix
   ];
 
   nixpkgs.hostPlatform = "aarch64-darwin";
@@ -43,7 +45,7 @@
   system.primaryUser = "Samuel.Born";
 
   security.pam.services.sudo_local.touchIdAuth = true;
-  # pam_reattach lets Touch ID work inside tmux
+  # pam_reattach lets Touch ID work in terminal sessions that outlive their window
   security.pam.services.sudo_local.reattach = true;
 
   environment.systemPackages = with pkgs; [
@@ -61,7 +63,9 @@
       MANPATH=${man-pages}/share/man MANPAGER=cat exec man "$@"
     '')
     (callPackage ./safari-new-window.nix { })
-    defaultbrowser # sets the default browser, e.g. `defaultbrowser safari-new-window`
+    typst
+    nodejs
+    defaultbrowser # sets the default browser, e.g. `defaultbrowser edgemac`
   ];
 
   # not services.aerospace: it forces a generated --config-path, ignoring ~/.config/aerospace
@@ -73,13 +77,8 @@
     };
   };
 
-  # SwiftBar comes from Homebrew; its plugin lives in config/swiftbar
-  system.defaults.CustomUserPreferences."com.ameba.SwiftBar".PluginDirectory =
-    "/Users/${config.system.primaryUser}/.config/swiftbar";
-  launchd.user.agents.swiftbar = {
-    command = "/Applications/SwiftBar.app/Contents/MacOS/SwiftBar";
-    serviceConfig.RunAtLoad = true;
-  };
+  # menu bar shows only the workspaces that have windows
+  system.defaults.CustomUserPreferences."bobko.aerospace".displayStyle = "i3Ordered";
 
   system.stateVersion = 6;
 }

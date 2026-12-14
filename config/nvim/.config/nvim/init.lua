@@ -39,6 +39,7 @@ vim.pack.add({
     { src = "https://github.com/stevearc/conform.nvim" },
     { src = 'https://github.com/dlyongemallo/diffview-plus.nvim' },
     { src = 'https://github.com/neovim/nvim-lspconfig' },
+    { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
 })
 
 require("catppuccin").setup({
@@ -56,6 +57,12 @@ require("catppuccin").setup({
 vim.cmd.colorscheme("catppuccin-mocha")
 
 vim.lsp.enable({ 'clangd', 'lua_ls', 'ruff', 'rust_analyzer', 'ty' })
+
+require("nvim-treesitter").install({
+    "bash", "cpp", "diff", "gitcommit", "html", "json", "json5", "make", "nix", "python",
+    "rst", "rust", "starlark", "toml", "typst", "yaml", "zsh",
+})
+vim.api.nvim_create_autocmd("FileType", { callback = function(event) pcall(vim.treesitter.start, event.buf) end })
 
 vim.keymap.set("n", "<C-s>", "<cmd>wa<cr>")
 vim.keymap.set("n", "<C-d>", "<cmd>q<cr>")

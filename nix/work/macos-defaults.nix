@@ -37,6 +37,7 @@
 
     finder = {
       AppleShowAllFiles = true;
+      FXRemoveOldTrashItems = true; # empty Trash items after 30 days
     };
 
     screencapture = {
@@ -45,17 +46,20 @@
     };
   };
 
-  # Free Ctrl+arrows for tmux/nvim pane navigation: disable Mission Control (32),
-  # App Exposé (33) and Space switching (79, 81). -dict-add keeps other hotkeys.
+  # Idle minutes until the Mac sleeps.
+  power.sleep.computer = 30;
+
+  # Free Ctrl+arrows for Rex/nvim pane navigation: disable Mission Control (32),
+  # App Exposé (33) and Space switching (79, 81).
+  # Free Ctrl+Space: disable "Select the previous input source" (60).
+  # Spec: id, char, key code, modifiers. -dict-add keeps other hotkeys.
   system.activationScripts.postActivation.text = ''
     sudo -u ${config.system.primaryUser} bash -c '
-      for spec in "32 126" "33 125" "79 123" "81 124"; do
+      for spec in "32 65535 126 8650752" "33 65535 125 8650752" "79 65535 123 8650752" "81 65535 124 8650752" "60 32 49 262144"; do
         set -- $spec
         defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add $1 \
-          "<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>$2</integer><integer>8650752</integer></array><key>type</key><string>standard</string></dict></dict>"
+          "<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>$2</integer><integer>$3</integer><integer>$4</integer></array><key>type</key><string>standard</string></dict></dict>"
       done
-      # F5 reloads in Safari (\UF708 = F5). Global domain: Safari is sandboxed.
-      defaults write -g NSUserKeyEquivalents -dict-add "Reload Page" "\UF708"
       /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
     '
   '';
