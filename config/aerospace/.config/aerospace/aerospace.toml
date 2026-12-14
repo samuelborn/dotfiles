@@ -1,7 +1,5 @@
 config-version = 2
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
-# refresh the SwiftBar workspace indicator (config/swiftbar)
-exec-on-workspace-change = ['/usr/bin/open', '-g', 'swiftbar://refreshplugin?name=aerospace']
 
 [gaps]
 inner = { horizontal = 0, vertical = 0 }
@@ -9,9 +7,10 @@ outer = { left = 0, bottom = 0, top = 0, right = 0 }
 
 [mode.main.binding]
 alt-d = 'exec-and-forget open ~'
-alt-t = '''exec-and-forget pgrep -xq ghostty && osascript -e 'tell application "Ghostty" to new window'; open -a Ghostty'''
-alt-w = '''exec-and-forget pgrep -xq Safari && osascript -e 'tell application "Safari" to make new document'; open -a Safari'''
-alt-q = 'close --quit-if-last-window'
+alt-t = '''exec-and-forget open -a 'Rex''''
+# Not `open -n`: its short-lived second instance takes the focus and gives it back
+# to the last app, so AeroSpace jumps to that app's workspace before the window opens.
+alt-w = '''exec-and-forget pgrep -xq 'Microsoft Edge' && '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge' --new-window || open -a 'Microsoft Edge''''
 
 alt-f = 'fullscreen'
 alt-shift-f = 'layout floating tiling'
@@ -20,13 +19,13 @@ ctrl-alt-left = 'focus left'
 ctrl-alt-down = 'focus down'
 ctrl-alt-up = 'focus up'
 ctrl-alt-right = 'focus right'
-alt-shift-left = 'move left'
-alt-shift-down = 'move down'
-alt-shift-up = 'move up'
-alt-shift-right = 'move right'
+ctrl-alt-shift-left = 'move left'
+ctrl-alt-shift-down = 'move down'
+ctrl-alt-shift-up = 'move up'
+ctrl-alt-shift-right = 'move right'
 
-alt-minus = 'resize smart -50'
-alt-keypadPlus = 'resize smart +50'
+ctrl-alt-minus = 'resize smart -150'
+ctrl-alt-keypadPlus = 'resize smart +150'
 
 alt-0 = 'workspace 0'
 alt-1 = 'workspace 1'
@@ -65,3 +64,7 @@ alt-shift-9 = 'move-node-to-workspace --focus-follows-window 9'
 [[on-window-detected]]
 if.app-id = 'com.apple.systempreferences'
 run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = "com.mitchellh.ghostty"
+run = ["layout floating"]

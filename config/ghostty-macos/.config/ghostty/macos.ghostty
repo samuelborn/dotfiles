@@ -15,3 +15,16 @@ title = " "
 # instead; zsh maps them to line start/end
 keybind = super+arrow_left=csi:H
 keybind = super+arrow_right=csi:F
+
+# Cmd+<num> switches tmux windows: send Prefix (Ctrl+B) + <num>.
+# Alt+<num> is taken by AeroSpace, and we use no Ghostty tabs
+keybind = super+digit_0=text:\x020
+keybind = super+digit_1=text:\x021
+keybind = super+digit_2=text:\x022
+keybind = super+digit_3=text:\x023
+keybind = super+digit_4=text:\x024
+keybind = super+digit_5=text:\x025
+keybind = super+digit_6=text:\x026
+keybind = super+digit_7=text:\x027
+keybind = super+digit_8=text:\x028
+keybind = super+digit_9=text:\x029

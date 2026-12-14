@@ -11,6 +11,7 @@ window-padding-y = 6
 
 # Left Option acts as Alt in zsh/nvim; right Option types EurKEY umlauts
 macos-option-as-alt = left
+# macos-titlebar-style = tabs
 
 # Cmd+Q closes the window; app quits with the last one
 keybind = cmd+q=close_window
@@ -18,4 +19,8 @@ quit-after-last-window-closed = true
 # No close prompt; tmux survives
 confirm-close-surface = false
 # Windows, not tabs: AeroSpace tiles hidden tabs as empty windows
-keybind = cmd+t=new_window
+# keybind = cmd+t=new_window
+
+# Ctrl+Tab / Ctrl+Shift+Tab cycle tmux windows: send Prefix (Ctrl+B) + n/p
+keybind = ctrl+tab=text:\x02n
+keybind = ctrl+shift+tab=text:\x02p
