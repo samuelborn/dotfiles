@@ -18,11 +18,11 @@
 	prune = true
 	pruneTags = true
 
-[pull]
-	rebase = true
-
 [rebase]
 	autoStash = true
 
 [push]
 	autoSetupRemote = true
+
+[submodule]
+	recurse = true
