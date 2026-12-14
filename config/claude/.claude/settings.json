@@ -1,9 +1,40 @@
 {
+  "cleanupPeriodDays": 180,
+  "syncClaudeAiSkills": false,
+  "env": {
+    "CLAUDE_CODE_WORKFLOW_SUBAGENT_MODEL": "opus"
+  },
   "attribution": {
     "commit": "",
     "pr": ""
   },
+  "permissions": {
+    "deny": [
+      "RemoteTrigger",
+      "DesignSync",
+      "EnterPlanMode",
+      "NotebookEdit",
+      "SendFeedback",
+      "ShareOnboardingGuide",
+      "mcp__atlassian__confluence*"
+    ]
+  },
   "model": "opus",
+  "disableClaudeAiConnectors": true,
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "enableArtifact": false,
   "statusLine": {
     "type": "command",
     "command": "bash ~/.claude/statusline-command.sh"
@@ -11,13 +42,25 @@
   "enabledPlugins": {
     "lua-lsp@claude-plugins-official": true,
     "rust-analyzer-lsp@claude-plugins-official": true,
-    "clangd-lsp@claude-plugins-official": true
+    "clangd-lsp@claude-plugins-official": true,
+    "ponytail@ponytail": true
+  },
+  "extraKnownMarketplaces": {
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    }
   },
   "modelSettings": {
     "claude-fable-5-1": {
-      "effortLevel": "medium"
+      "effortLevel": "high"
     },
     "claude-opus-5-5": {
+      "effortLevel": "high"
+    },
+    "claude-fable-5-2": {
       "effortLevel": "medium"
     }
   },

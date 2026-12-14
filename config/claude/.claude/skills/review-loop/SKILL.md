@@ -3,11 +3,12 @@ name: review-loop
 description: Review the current changes in a loop and fix what matters for a clean merge request.
 ---
 
-Repeat this loop:
+Repeat until the sorting agent finds nothing worth fixing:
 
-1. Spawn two agents that run `/code-review medium` on the current changes.
-2. Pick the findings that should be fixed for a clean merge request: caused by our changes, or small and easy to fix. Skip anything out of scope. I want clean, easy to review, merge requests.
-3. Fix only those findings.
-4. Start again with two "fresh context" review agents.
+1. Start 3 fresh `reviewer` agents.
+2. Start one agent to sort their findings:
+   - Keep only what our changes caused, or what is small and easy to fix. The goal is a clean merge request that's easy to review.
+   - "Nothing is worth fixing" is a valid answer.
+3. Fix what it kept.
 
-Stop when you think nothing left is worth fixing. Then show a short summary of what you skipped.
+Then give me a short summary of what you fixed and what you skipped.

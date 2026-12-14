@@ -1,0 +1,44 @@
+# Wildcards
+
+One card per diagram and round. The wildcard reviewer takes the card seriously, even when it sounds silly, and writes down what it would do to the diagram. Most answers are useless. One in five is the best idea of the round.
+
+- It has to fit on a business card. What stays?
+- You may keep five elements. Which?
+- No text allowed except names. How do you show the rest?
+- No arrows allowed. How do you show the order?
+- Only black and one color. Where does the color go?
+- Turn it by 90 degrees. Better or worse, and why?
+- Draw it as a table. What do you lose? What do you gain?
+- Draw it as two diagrams. Where is the cut?
+- Merge it with its neighbor. What does the merged one show that neither shows alone?
+- Make the failure path the main path. What does the diagram look like?
+- Draw it with real values from one example call.
+- Draw what the memory looks like, not who calls whom.
+- Draw it from the kernel's point of view. From the application's.
+- Draw only what changed compared to the diagram before it.
+- You are debugging a hang at 3 in the morning. Where in this diagram are you stuck? Can you tell?
+- You have to write the tests from this diagram alone. Which test can you not write?
+- You have to explain it in a meeting in 20 seconds. Where do you point first?
+- A safety assessor asks "and what if this step fails?" for every arrow. Where do you have no answer?
+- A new colleague sees it on day two. Which word do they not know?
+- Somebody changes the code next month. Which part of the diagram is wrong first?
+- Remove the most detailed element. What breaks?
+- Remove the element you like most. What breaks?
+- Which element would you make twice as big?
+- Which element is only here because it was easy to draw?
+- Which fact is only in this diagram and nowhere in the text? Should it be?
+- Where does the eye go first? Where should it go first?
+- What is the most surprising thing in it? Is it marked as surprising?
+- What happens just before the first step and just after the last? Does the reader need that?
+- Which lock, thread or process boundary is crossed, and can you see where?
+- What is the slowest step? Can you see it?
+- What does this diagram say is impossible? Is that true?
+- Write the caption as a question. Does the diagram answer it?
+- Write the caption as a claim. Is the diagram the proof?
+- Cover the left half. Cover the right half. Which half did you not miss?
+- If this diagram were deleted, who would complain, and what would they ask for back?
+- Read the figure before and the figure after. What does this one add to the story?
+- Give every party a role name instead of its real name. Is it clearer?
+- What would a textbook draw here?
+- What would you draw on a whiteboard with one pen in one minute? Why is the real one different?
+- Draw it wrong on purpose, in the way readers most likely misread it. How does the real one prevent that reading?
